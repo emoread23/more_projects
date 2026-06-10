@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <style>
+      .car-body { fill: #FFA000; }
+      .car-wheel { fill: #333333; }
+      .car-window { fill: #87CEEB; }
+    </style>
+  </defs>
+  
+  <!-- Main body of the car -->
+  <path class="car-body" d="M 20 70 L 25 50 Q 30 45 40 45 L 88 45 Q 98 45 103 50 L 108 70 Z" stroke="#333" stroke-width="2"/>
+  
+  <!-- Car top/cabin -->
+  <path class="car-body" d="M 35 50 L 40 30 Q 45 25 65 25 Q 85 25 90 30 L 95 50 Z" stroke="#333" stroke-width="2"/>
+  
+  <!-- Left front window -->
+  <rect class="car-window" x="35" y="30" width="20" height="20" rx="2" stroke="#333" stroke-width="1.5"/>
+  
+  <!-- Right front window -->
+  <rect class="car-window" x="73" y="30" width="20" height="20" rx="2" stroke="#333" stroke-width="1.5"/>
+  
+  <!-- Rear window -->
+  <rect class="car-window" x="50" y="35" width="28" height="12" rx="2" stroke="#333" stroke-width="1.5"/>
+  
+  <!-- Left wheel -->
+  <circle class="car-wheel" cx="35" cy="75" r="9" stroke="#666" stroke-width="1.5"/>
+  <circle cx="35" cy="75" r="5" fill="#555"/>
+  
+  <!-- Right wheel -->
+  <circle class="car-wheel" cx="93" cy="75" r="9" stroke="#666" stroke-width="1.5"/>
+  <circle cx="93" cy="75" r="5" fill="#555"/>
+  
+  <!-- Headlights -->
+  <circle cx="22" cy="65" r="3" fill="#FFFF00"/>
+  <circle cx="22" cy="65" r="2" fill="#FFF"/>
+  
+  <!-- Taillights -->
+  <circle cx="106" cy="65" r="3" fill="#FF4444"/>
+  <circle cx="106" cy="65" r="2" fill="#FF0000"/>
+  
+  <!-- Bumper line -->
+  <line x1="20" y1="72" x2="108" y2="72" stroke="#333" stroke-width="1.5"/>
+</svg>

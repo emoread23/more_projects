@@ -1,0 +1,236 @@
+═══════════════════════════════════════════════════════════
+  📋 ШПАРГАЛКА - Полезные команды для VPS
+═══════════════════════════════════════════════════════════
+
+🔌 ПОДКЛЮЧЕНИЕ К VPS
+────────────────────────────────────────────────────────────
+ssh root@ваш_ip
+ssh пользователь@ваш_ip
+
+
+🚀 БЫСТРАЯ УСТАНОВКА
+────────────────────────────────────────────────────────────
+cd /var/www/html/
+chmod +x install.sh
+sudo bash install.sh
+
+
+🔍 ПРОВЕРКА РАБОТЫ
+────────────────────────────────────────────────────────────
+bash check.sh                    # Полная проверка системы
+systemctl status nginx           # Статус Nginx
+systemctl status php8.1-fpm      # Статус PHP
+curl http://localhost            # Проверка сайта
+
+
+🔄 ПЕРЕЗАПУСК СЕРВИСОВ
+────────────────────────────────────────────────────────────
+systemctl restart nginx          # Перезапуск Nginx
+systemctl restart php8.1-fpm     # Перезапуск PHP
+systemctl reload nginx           # Перезагрузка конфига без остановки
+
+
+📊 ПРОСМОТР ЛОГОВ
+────────────────────────────────────────────────────────────
+# Логи Nginx (ошибки)
+tail -f /var/log/nginx/site_error.log
+
+# Логи Nginx (доступ)
+tail -f /var/log/nginx/site_access.log
+
+# Логи PHP
+tail -f /var/log/php8.1-fpm.log
+
+# Последние 50 строк
+tail -n 50 /var/log/nginx/site_error.log
+
+
+⚙️ НАСТРОЙКА NGINX
+────────────────────────────────────────────────────────────
+# Редактировать конфиг
+nano /etc/nginx/sites-available/mysite
+
+# Проверить конфигурацию
+nginx -t
+
+# Применить изменения
+systemctl reload nginx
+
+
+📝 РЕДАКТИРОВАНИЕ ФАЙЛОВ
+────────────────────────────────────────────────────────────
+# Редактировать send.php (токены)
+nano /var/www/html/send.php
+
+# Редактировать index.html
+nano /var/www/html/index.html
+
+# Просмотр файла
+cat /var/www/html/send.php
+
+
+🔐 ПРАВА ДОСТУПА
+────────────────────────────────────────────────────────────
+# Установить правильные права
+cd /var/www/html/
+chmod 755 -R .
+chmod 666 ip_submissions.json
+chown -R www-data:www-data .
+
+# Проверить права
+ls -la /var/www/html/
+
+
+🧪 ТЕСТИРОВАНИЕ ФОРМЫ
+────────────────────────────────────────────────────────────
+# Тест отправки заявки
+curl -X POST http://localhost/send.php \
+  -H "Content-Type: application/json" \
+  -d '{"Имя":"Тест","Телефон":"+79991234567"}'
+
+# Тест с внешнего адреса
+curl -X POST http://ваш_ip/send.php \
+  -H "Content-Type: application/json" \
+  -d '{"Имя":"Тест","Телефон":"+79991234567"}'
+
+
+🔥 FIREWALL (UFW)
+────────────────────────────────────────────────────────────
+ufw status                       # Статус firewall
+ufw allow 'Nginx Full'           # Разрешить HTTP/HTTPS
+ufw allow OpenSSH                # Разрешить SSH
+ufw enable                       # Включить firewall
+ufw disable                      # Выключить firewall
+
+
+🔒 SSL СЕРТИФИКАТ (HTTPS)
+────────────────────────────────────────────────────────────
+# Установка Certbot
+apt install -y certbot python3-certbot-nginx
+
+# Получение сертификата
+certbot --nginx -d ваш_домен.ru -d www.ваш_домен.ru
+
+# Проверка автопродления
+certbot renew --dry-run
+
+# Ручное продление
+certbot renew
+
+
+📦 ОБНОВЛЕНИЕ СИСТЕМЫ
+────────────────────────────────────────────────────────────
+apt update                       # Обновить список пакетов
+apt upgrade -y                   # Установить обновления
+apt autoremove                   # Удалить ненужные пакеты
+
+
+💾 РЕЗЕРВНОЕ КОПИРОВАНИЕ
+────────────────────────────────────────────────────────────
+# Создать архив сайта
+cd /var/www/
+tar -czf backup_$(date +%Y%m%d).tar.gz html/
+
+# Скачать на локальный компьютер
+scp root@ваш_ip:/var/www/backup_*.tar.gz ./
+
+# Восстановить из архива
+tar -xzf backup_20240101.tar.gz
+
+
+📁 РАБОТА С ФАЙЛАМИ
+────────────────────────────────────────────────────────────
+# Просмотр содержимого папки
+ls -la /var/www/html/
+
+# Поиск файла
+find /var/www/html/ -name "*.php"
+
+# Удалить файл
+rm /var/www/html/файл.txt
+
+# Создать папку
+mkdir /var/www/html/новая_папка
+
+# Скопировать файл
+cp файл1.txt файл2.txt
+
+
+🔍 ДИАГНОСТИКА ПРОБЛЕМ
+────────────────────────────────────────────────────────────
+# Проверка открытых портов
+netstat -tuln | grep :80
+netstat -tuln | grep :443
+
+# Проверка процессов
+ps aux | grep nginx
+ps aux | grep php
+
+# Использование диска
+df -h
+
+# Использование памяти
+free -h
+
+# Загрузка процессора
+top
+
+
+🌐 РАБОТА С ДОМЕНОМ
+────────────────────────────────────────────────────────────
+# Проверка DNS
+nslookup ваш_домен.ru
+dig ваш_домен.ru
+
+# Проверка доступности
+ping ваш_домен.ru
+curl -I http://ваш_домен.ru
+
+
+📊 МОНИТОРИНГ
+────────────────────────────────────────────────────────────
+# Просмотр активных соединений
+netstat -an | grep :80 | wc -l
+
+# Просмотр последних заявок
+tail -n 20 /var/www/html/ip_submissions.json
+
+# Количество заявок сегодня
+grep $(date +%Y-%m-%d) /var/log/nginx/site_access.log | grep "POST /send.php" | wc -l
+
+
+🔧 УСТРАНЕНИЕ ПРОБЛЕМ
+────────────────────────────────────────────────────────────
+# Nginx не запускается
+nginx -t                         # Проверить конфиг
+systemctl status nginx           # Посмотреть ошибку
+journalctl -xe                   # Подробные логи
+
+# PHP не работает
+systemctl status php8.1-fpm
+ls /var/run/php/                 # Проверить сокет
+
+# Форма не отправляется
+chmod 666 /var/www/html/ip_submissions.json
+chown www-data:www-data /var/www/html/ip_submissions.json
+
+# Сайт не открывается
+ufw status                       # Проверить firewall
+systemctl status nginx           # Проверить Nginx
+
+
+📞 ПОЛЕЗНЫЕ ССЫЛКИ
+────────────────────────────────────────────────────────────
+Telegram Bot API:
+https://api.telegram.org/bot<TOKEN>/getUpdates
+
+Проверка SSL:
+https://www.ssllabs.com/ssltest/
+
+Проверка DNS:
+https://dnschecker.org/
+
+
+═══════════════════════════════════════════════════════════
+  💡 СОВЕТ: Сохраните этот файл для быстрого доступа!
+═══════════════════════════════════════════════════════════

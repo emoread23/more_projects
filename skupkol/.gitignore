@@ -1,0 +1,11 @@
+.env
+database.db
+uploads/
+temp/
+__pycache__/
+*.pyc
+*.pyo
+*.log
+.vscode/
+.idea/
+

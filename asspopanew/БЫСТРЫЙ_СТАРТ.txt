@@ -1,0 +1,161 @@
+═══════════════════════════════════════════════════════════
+  🚀 БЫСТРЫЙ СТАРТ - Установка сайта на VPS за 5 минут
+═══════════════════════════════════════════════════════════
+
+📋 ЧТО НУЖНО ПОДГОТОВИТЬ:
+  ✓ VPS с Ubuntu/Debian
+  ✓ SSH доступ (root или sudo)
+  ✓ Telegram Bot Token (от @BotFather)
+  ✓ Telegram Chat ID (куда слать заявки)
+
+═══════════════════════════════════════════════════════════
+
+🎯 СПОСОБ 1: АВТОМАТИЧЕСКАЯ УСТАНОВКА (РЕКОМЕНДУЕТСЯ)
+
+1. Подключитесь к VPS:
+   ssh root@ваш_ip
+
+2. Загрузите файлы сайта в /var/www/html/
+   (через SCP, FileZilla или Git)
+
+3. Запустите скрипт установки:
+   cd /var/www/html/
+   chmod +x install.sh
+   sudo bash install.sh
+
+4. Введите данные когда попросит:
+   - Домен или IP
+   - Bot Token
+   - Chat ID
+
+5. Готово! Сайт работает!
+
+═══════════════════════════════════════════════════════════
+
+⚡ СПОСОБ 2: РУЧНАЯ УСТАНОВКА (копипаст команды)
+
+Подключитесь к VPS и выполните:
+
+# Обновляем систему
+apt update && apt upgrade -y
+
+# Устанавливаем ПО
+apt install -y nginx php-fpm php-curl php-json
+
+# Переходим в папку сайта
+cd /var/www/html/
+rm -rf *
+
+# ЗАГРУЗИТЕ СЮДА ФАЙЛЫ САЙТА через SCP/FileZilla!
+
+# Настраиваем права
+chmod 755 -R .
+chmod 644 index.html
+chmod 755 send.php
+touch ip_submissions.json
+chmod 666 ip_submissions.json
+chown -R www-data:www-data .
+
+# Редактируем токены
+nano send.php
+# Найдите строки с BOT_TOKEN и CHAT_ID
+# Замените на свои значения
+# Ctrl+X, Y, Enter для сохранения
+
+# Настраиваем Nginx
+nano /etc/nginx/sites-available/mysite
+# Вставьте конфиг из файла УСТАНОВКА_НА_VPS.md (Шаг 5)
+# Замените "ваш_домен.ru" на свой IP или домен
+
+# Активируем сайт
+ln -s /etc/nginx/sites-available/mysite /etc/nginx/sites-enabled/
+rm /etc/nginx/sites-enabled/default
+nginx -t
+systemctl restart nginx
+
+# Firewall
+ufw allow 'Nginx Full'
+ufw allow OpenSSH
+ufw enable
+
+# Проверяем
+curl http://ваш_ip
+
+═══════════════════════════════════════════════════════════
+
+📤 КАК ЗАГРУЗИТЬ ФАЙЛЫ НА VPS:
+
+Вариант A - SCP (с вашего компьютера):
+  scp -r /путь/к/папке/сайта/* root@ваш_ip:/var/www/html/
+
+Вариант B - FileZilla/WinSCP:
+  1. Подключитесь по SFTP
+  2. Загрузите все файлы в /var/www/html/
+
+Вариант C - Git:
+  cd /var/www/html/
+  git clone https://ваш_репозиторий.git .
+
+═══════════════════════════════════════════════════════════
+
+🔍 ПРОВЕРКА РАБОТЫ:
+
+1. Откройте в браузере: http://ваш_ip
+2. Заполните форму и отправьте
+3. Проверьте Telegram - должно прийти сообщение!
+
+═══════════════════════════════════════════════════════════
+
+❌ ЕСЛИ НЕ РАБОТАЕТ:
+
+Смотрим логи:
+  tail -f /var/log/nginx/site_error.log
+
+Проверяем PHP:
+  systemctl status php8.1-fpm
+  # или php7.4-fpm в зависимости от версии
+
+Проверяем права:
+  ls -la /var/www/html/
+  # Должно быть: www-data www-data
+
+Тестируем отправку:
+  curl -X POST http://ваш_ip/send.php \
+    -H "Content-Type: application/json" \
+    -d '{"Имя":"Тест","Телефон":"+79991234567"}'
+
+═══════════════════════════════════════════════════════════
+
+🔒 УСТАНОВКА SSL (HTTPS):
+
+apt install -y certbot python3-certbot-nginx
+certbot --nginx -d ваш_домен.ru
+# Следуйте инструкциям на экране
+
+═══════════════════════════════════════════════════════════
+
+📞 ПОЛЕЗНЫЕ КОМАНДЫ:
+
+Перезапуск Nginx:
+  systemctl restart nginx
+
+Перезапуск PHP:
+  systemctl restart php8.1-fpm
+
+Просмотр логов:
+  tail -f /var/log/nginx/site_error.log
+  tail -f /var/log/nginx/site_access.log
+
+Проверка конфигурации:
+  nginx -t
+
+═══════════════════════════════════════════════════════════
+
+✅ ГОТОВО!
+
+Ваш сайт работает и принимает заявки!
+Все заявки приходят в Telegram автоматически.
+
+Подробная инструкция: УСТАНОВКА_НА_VPS.md
+
+═══════════════════════════════════════════════════════════
